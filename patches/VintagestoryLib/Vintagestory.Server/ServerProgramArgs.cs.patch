@@ -1,5 +1,5 @@
 diff --git a/VintagestoryLib/Vintagestory.Server/ServerProgramArgs.cs b/VintagestoryLib/Vintagestory.Server/ServerProgramArgs.cs
-index d8a57c4..23d37a2 100644
+index 1467f05..23d37a2 100644
 --- a/VintagestoryLib/Vintagestory.Server/ServerProgramArgs.cs
 +++ b/VintagestoryLib/Vintagestory.Server/ServerProgramArgs.cs
 @@ -5,11 +5,11 @@ using CommandLine.Text;
@@ -45,7 +45,7 @@ index d8a57c4..23d37a2 100644
  	public string GetUsage(ParserResult<ServerProgramArgs> parser)
  	{
  		HelpText obj = HelpText.AutoBuild<ServerProgramArgs>(parser, (Func<HelpText, HelpText>)((HelpText h) => h), (Func<Example, Example>)((Example e) => e), false, 80);
--		obj.Heading = "Vintage Story Server 1.22.7";
+-		obj.Heading = "Vintage Story Server 1.22.8";
 +		obj.Heading = StratumInfo.FullName + " server (Vintage Story " + StratumInfo.BaseGameVersion + ")";
 +		obj.Copyright = string.Empty;
  		return ((object)obj).ToString();

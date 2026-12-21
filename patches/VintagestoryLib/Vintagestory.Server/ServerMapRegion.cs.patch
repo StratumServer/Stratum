@@ -1,9 +1,9 @@
 diff --git a/VintagestoryLib/Vintagestory.Server/ServerMapRegion.cs b/VintagestoryLib/Vintagestory.Server/ServerMapRegion.cs
-index 10bf95f..d95b0e1 100644
+index 3e559f0..22b67ef 100644
 --- a/VintagestoryLib/Vintagestory.Server/ServerMapRegion.cs
 +++ b/VintagestoryLib/Vintagestory.Server/ServerMapRegion.cs
 @@ -272,27 +272,46 @@ public class ServerMapRegion : IMapRegion
- 			createdGameVersion = "1.22.7",
+ 			createdGameVersion = "1.22.8",
  			DirtyForSaving = true
  		};
  	}
