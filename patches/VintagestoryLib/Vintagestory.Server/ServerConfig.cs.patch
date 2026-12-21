@@ -1,5 +1,5 @@
 diff --git a/VintagestoryLib/Vintagestory.Server/ServerConfig.cs b/VintagestoryLib/Vintagestory.Server/ServerConfig.cs
-index 9dc87af..bc6bd65 100644
+index 3a5fd95..8fb4f61 100644
 --- a/VintagestoryLib/Vintagestory.Server/ServerConfig.cs
 +++ b/VintagestoryLib/Vintagestory.Server/ServerConfig.cs
 @@ -4,49 +4,64 @@ using System.Drawing;
@@ -114,7 +114,7 @@ index 9dc87af..bc6bd65 100644
 +		ServerDescription = "A Stratum-powered Vintage Story server built for secure, high-performance community play.";
 +		WelcomeMessage = "Welcome to Stratum.";
  		DefaultRoleCode = "suplayer";
- 		MasterserverUrl = "http://masterserver.vintagestory.at/api/v1/servers/";
+ 		MasterserverUrl = "https://masterserver.vintagestory.at/api/v1/servers/";
  		ModDbUrl = "https://mods.vintagestory.at/";
  		VerifyPlayerAuth = true;
  		AdvertiseServer = false;

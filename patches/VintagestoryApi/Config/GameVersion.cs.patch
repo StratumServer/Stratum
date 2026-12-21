@@ -1,0 +1,17 @@
+diff --git a/VintagestoryApi/Config/GameVersion.cs b/VintagestoryApi/Config/GameVersion.cs
+index d4c4ded..2b80df1 100644
+--- a/VintagestoryApi/Config/GameVersion.cs
++++ b/VintagestoryApi/Config/GameVersion.cs
+@@ -36,11 +36,11 @@ namespace Vintagestory.API.Config
+         public const string OverallMajorMinor = "1.22";
+ 
+         /// <summary>
+         /// Assembly Info Version number in the format: major.minor.revision-[rc/pre.subrevision]
+         /// </summary>
+-        public const string OverallVersion = OverallMajorMinor + ".7";
++        public const string OverallVersion = OverallMajorMinor + ".8"; // Stratum: match the shipped 1.22.8 API until the public source catches up.
+ 
+         /// <summary>
+         /// Whether this is a stable or unstable version
+         /// </summary>
+         public const EnumGameBranch Branch = EnumGameBranch.Stable;
