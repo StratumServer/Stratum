@@ -1,8 +1,8 @@
 diff --git a/VintagestoryApi/Common/Model/Animation/AnimationManager.cs b/VintagestoryApi/Common/Model/Animation/AnimationManager.cs
-index 573ec12..ddd9d6b 100644
+index 573ec12..f8ef4f2 100644
 --- a/VintagestoryApi/Common/Model/Animation/AnimationManager.cs
 +++ b/VintagestoryApi/Common/Model/Animation/AnimationManager.cs
-@@ -27,11 +27,23 @@ namespace Vintagestory.API.Common
+@@ -27,11 +27,28 @@ namespace Vintagestory.API.Common
          public bool AnimationsDirty { get; set; }
  
          /// <summary>
@@ -22,12 +22,17 @@ index 573ec12..ddd9d6b 100644
 +        }
 +
 +        public bool StratumHasAnimator => stratumAnimator != null;
++
++        // Stratum: a ridden mount is moved by its rider, so the server sees no speed.
++        // Cache the mount interface once per entity because the lookup walks its behaviors.
++        private IMountable stratumMount;
++        private bool stratumMountResolved;
  
          /// <summary>
          /// The entity head controller for this animator.
          /// </summary>
          public IHeadController HeadController { get; set; }
-@@ -44,13 +56,49 @@ namespace Vintagestory.API.Common
+@@ -44,13 +61,49 @@ namespace Vintagestory.API.Common
  
          public bool AdjustCollisionBoxToAnimation { get; set; }
  
@@ -80,7 +85,7 @@ index 573ec12..ddd9d6b 100644
          /// <summary>
          /// The entity attached to this Animation Manager.
          /// </summary>
-@@ -71,10 +119,19 @@ namespace Vintagestory.API.Common
+@@ -71,10 +124,19 @@ namespace Vintagestory.API.Common
              this.api = api;
              this.entity = entity;
              capi = api as ICoreClientAPI;
@@ -100,7 +105,7 @@ index 573ec12..ddd9d6b 100644
              Init(entity.Api, entity);
  
              if (entityShape == null) return null;
-@@ -127,11 +184,12 @@ namespace Vintagestory.API.Common
+@@ -127,11 +189,12 @@ namespace Vintagestory.API.Common
              return false;
          }
  
@@ -114,7 +119,7 @@ index 573ec12..ddd9d6b 100644
          /// <summary>
          /// If given animation is running, will set its progress to the first animation frame
          /// </summary>
-@@ -151,31 +209,34 @@ namespace Vintagestory.API.Common
+@@ -151,31 +214,34 @@ namespace Vintagestory.API.Common
          /// As StartAnimation, except that it does not attempt to start the animation if the named animation is non-existent for this entity
          /// </summary>
          /// <param name="animdata"></param>
@@ -152,7 +157,7 @@ index 573ec12..ddd9d6b 100644
                      if (handling == EnumHandling.PreventSubsequent) return started;
                      if (animdata == null)
                      {
-@@ -231,10 +292,15 @@ namespace Vintagestory.API.Common
+@@ -231,10 +297,15 @@ namespace Vintagestory.API.Common
          /// <param name="code"></param>
          public virtual void StopAnimation(string code)
          {
@@ -168,7 +173,7 @@ index 573ec12..ddd9d6b 100644
                  AnimationsDirty = true;
              }
  
-@@ -254,10 +320,94 @@ namespace Vintagestory.API.Common
+@@ -254,10 +325,113 @@ namespace Vintagestory.API.Common
              {
                  entity.UpdateDebugAttributes();
              }
@@ -177,9 +182,28 @@ index 573ec12..ddd9d6b 100644
 +        // Stratum: AI tasks can stop run/walk during task hand-off while path traversal
 +        // still has movement controls set. Keep locomotion active until movement really stops
 +        // so clients do not receive an empty animation packet between movement packets.
++        private bool StratumIsRidden()
++        {
++            if (entity == null)
++            {
++                return false;
++            }
++
++            if (!stratumMountResolved)
++            {
++                stratumMount = entity.GetInterface<IMountable>();
++                stratumMountResolved = true;
++            }
++
++            return stratumMount?.AnyMounted() == true;
++        }
++
++        // The gait of a ridden animal starts and stops its own animations. Leave them
++        // alone while it moves so a gait change can clear the old one.
 +        private bool StratumShouldKeepMovingAnimationActive(string code)
 +        {
 +            return entity?.World?.Side == EnumAppSide.Server
++                && !StratumIsRidden()
 +                && StratumIsLocomotionAnimation(code)
 +                && StratumIsMovingForAnimation()
 +                && StratumTryGetActiveAnimation(code, out _, out _);
@@ -236,7 +260,7 @@ index 573ec12..ddd9d6b 100644
 +
 +        private void StratumStopHeldLocomotionWhenIdle()
 +        {
-+            if (entity?.World?.Side != EnumAppSide.Server || StratumIsMovingForAnimation())
++            if (entity?.World?.Side != EnumAppSide.Server || StratumIsRidden() || StratumIsMovingForAnimation())
 +            {
 +                return;
 +            }
@@ -263,7 +287,7 @@ index 573ec12..ddd9d6b 100644
          {
              if (entity == null) return;
  
-@@ -352,11 +502,11 @@ namespace Vintagestory.API.Common
+@@ -352,11 +526,11 @@ namespace Vintagestory.API.Common
          }
  
          protected virtual void onReceivedServerAnimation(AnimationMetaData animmetadata)
@@ -276,7 +300,7 @@ index 573ec12..ddd9d6b 100644
              {
                  ActiveAnimationsByAnimCode[animmetadata.Animation] = animmetadata;
              }
-@@ -367,11 +517,11 @@ namespace Vintagestory.API.Common
+@@ -367,11 +541,11 @@ namespace Vintagestory.API.Common
          /// </summary>
          /// <param name="tree"></param>
          /// <param name="forClient"></param>
@@ -289,7 +313,7 @@ index 573ec12..ddd9d6b 100644
              tree["activeAnims"] = animtree;
              SerializeActiveAnimations(forClient, (code, ms) => { animtree[code] = new ByteArrayAttribute(ms); });
          }
-@@ -381,11 +531,11 @@ namespace Vintagestory.API.Common
+@@ -381,11 +555,11 @@ namespace Vintagestory.API.Common
          /// </summary>
          /// <param name="stream"></param>
          /// <param name="forClient"></param>
@@ -302,7 +326,7 @@ index 573ec12..ddd9d6b 100644
              streamedAnimTree.WithKey("activeAnims");
              SerializeActiveAnimations(forClient, (code, ms) => { streamedAnimTree[code] = new StreamedByteArrayAttribute(ms); } );
              streamedAnimTree.EndKey();
-@@ -401,11 +551,11 @@ namespace Vintagestory.API.Common
+@@ -401,11 +575,11 @@ namespace Vintagestory.API.Common
              {
                  if (val.Value.Code == null) val.Value.Code = val.Key; // ah wtf.
  
@@ -315,7 +339,7 @@ index 573ec12..ddd9d6b 100644
                      val.Value.StartFrameOnce = anim.CurrentFrame;
                  }
  
-@@ -446,15 +596,28 @@ namespace Vintagestory.API.Common
+@@ -446,15 +620,28 @@ namespace Vintagestory.API.Common
          /// The event fired at each server tick.
          /// </summary>
          /// <param name="dt"></param>
@@ -348,7 +372,7 @@ index 573ec12..ddd9d6b 100644
              runTriggers();
          }
  
-@@ -495,10 +658,11 @@ namespace Vintagestory.API.Common
+@@ -495,10 +682,11 @@ namespace Vintagestory.API.Common
              }
          }
  
@@ -360,7 +384,7 @@ index 573ec12..ddd9d6b 100644
          }
  
          private void runTriggers()
-@@ -537,11 +701,11 @@ namespace Vintagestory.API.Common
+@@ -537,11 +725,11 @@ namespace Vintagestory.API.Common
              }
          }
  

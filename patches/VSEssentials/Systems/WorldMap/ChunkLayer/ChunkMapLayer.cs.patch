@@ -1,0 +1,21 @@
+diff --git a/VSEssentials/Systems/WorldMap/ChunkLayer/ChunkMapLayer.cs b/VSEssentials/Systems/WorldMap/ChunkLayer/ChunkMapLayer.cs
+index 44fd225..9e97927 100644
+--- a/VSEssentials/Systems/WorldMap/ChunkLayer/ChunkMapLayer.cs
++++ b/VSEssentials/Systems/WorldMap/ChunkLayer/ChunkMapLayer.cs
+@@ -88,14 +88,12 @@ namespace Vintagestory.GameContent
+         bool colorAccurate;
+         float colorRandomizationWeight = 0.6f;
+ 
+         public string getMapDbFilePath()
+         {
+-            string path = Path.Combine(GamePaths.DataPath, "Maps");
+-            GamePaths.EnsurePathExists(path);
+-
+-            return Path.Combine(path, api.World.SavegameIdentifier + ".db");
++            // Stratum: match the map cache path handling shipped in 1.22.8.
++            return Path.Join(api.GetOrCreateDataPath("Maps"), api.World.SavegameIdentifier + ".db");
+         }
+ 
+         
+ 
+         public ChunkMapLayer(ICoreAPI api, IWorldMapManager mapSink) : base(api, mapSink)

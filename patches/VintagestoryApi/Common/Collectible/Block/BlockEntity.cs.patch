@@ -1,0 +1,23 @@
+diff --git a/VintagestoryApi/Common/Collectible/Block/BlockEntity.cs b/VintagestoryApi/Common/Collectible/Block/BlockEntity.cs
+index 0af3076..778833c 100644
+--- a/VintagestoryApi/Common/Collectible/Block/BlockEntity.cs
++++ b/VintagestoryApi/Common/Collectible/Block/BlockEntity.cs
+@@ -291,10 +291,18 @@ namespace Vintagestory.API.Common
+         {
+             foreach (var val in Behaviors)
+             {
+                 val.OnBlockPlaced(byItemStack);
+             }
++
++            // Stratum: a container that rebuilds its inventory on placement can leave it without
++            // a position. Stratum only shows the contents of positioned inventories, so give it
++            // the same position the game assigns when the chunk loads.
++            if (Api?.Side == EnumAppSide.Server && this is IBlockEntityContainer { Inventory: InventoryBase { Pos: null } inventory })
++            {
++                inventory.Pos = Pos;
++            }
+         }
+ 
+         /// <summary>
+         /// Called when saving the world or when sending the block entity data to the client. When overriding, make sure to still call the base method.
+         /// </summary>
