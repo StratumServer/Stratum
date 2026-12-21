@@ -1,0 +1,15 @@
+diff --git a/VintagestoryLib/Vintagestory.Server/ServerPlayer.cs b/VintagestoryLib/Vintagestory.Server/ServerPlayer.cs
+index 3537f9a..82907e3 100644
+--- a/VintagestoryLib/Vintagestory.Server/ServerPlayer.cs
++++ b/VintagestoryLib/Vintagestory.Server/ServerPlayer.cs
+@@ -341,9 +341,10 @@ public class ServerPlayer : IServerPlayer, IPlayer
+ 			return false;
+ 		}
+ 		EntityPlayer entity2 = player.Entity;
+ 		FastVec3d fastVec3d = new FastVec3d(entity2.Pos.X, entity2.Pos.Y, entity2.Pos.Z).Add(player.Entity.LocalEyePos);
+ 		double num = entity.SelectionBox.ToDouble().Translate(entity.Pos.X, entity.Pos.Y, entity.Pos.Z).ShortestDistanceFrom(fastVec3d.X, fastVec3d.Y, fastVec3d.Z);
++		num = Math.Min(num, StratumReach.InteractionBoxDistance(entity, fastVec3d.X, fastVec3d.Y, fastVec3d.Z)); // Stratum: long entities such as boats, see StratumReach
+ 		float num2 = player.WorldData.PickingRange + slack;
+ 		return num <= (double)num2;
+ 	}
+ }
