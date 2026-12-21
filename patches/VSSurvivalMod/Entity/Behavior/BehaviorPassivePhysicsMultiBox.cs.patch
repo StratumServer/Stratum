@@ -1,0 +1,46 @@
+diff --git a/VSSurvivalMod/Entity/Behavior/BehaviorPassivePhysicsMultiBox.cs b/VSSurvivalMod/Entity/Behavior/BehaviorPassivePhysicsMultiBox.cs
+index a9e8c61..a7f89a2 100644
+--- a/VSSurvivalMod/Entity/Behavior/BehaviorPassivePhysicsMultiBox.cs
++++ b/VSSurvivalMod/Entity/Behavior/BehaviorPassivePhysicsMultiBox.cs
+@@ -28,11 +28,11 @@ namespace Vintagestory.API.Common;
+ /// 	"gravityFactor": 1.0
+ ///  }
+ /// ]
+ /// </code></example>
+ [DocumentAsJson]
+-public class EntityBehaviorPassivePhysicsMultiBox : EntityBehaviorPassivePhysics, IRenderer
++public class EntityBehaviorPassivePhysicsMultiBox : EntityBehaviorPassivePhysics, IRenderer, IStratumInteractionBoxes // Stratum: hull boxes count for reach
+ {
+     /// <summary>
+     /// <!--<jsonalias>CollisionBoxes</jsonalias>-->
+     /// Collision boxes for this entity
+     /// </summary>
+@@ -152,10 +152,28 @@ public class EntityBehaviorPassivePhysicsMultiBox : EntityBehaviorPassivePhysics
+         }
+ 
+         return true;
+     }
+ 
++    // Stratum: the hull boxes at the current yaw, for the server's reach checks. Uses the same
++    // rotation as adjustBoxesToYaw but builds new boxes, so it never touches CollisionBoxes or mat,
++    // which the physics tick owns.
++    public Cuboidd[] StratumInteractionBoxes()
++    {
++        if (OrigCollisionBoxes == null) return null;
++        Matrixf rot = new Matrixf().RotateY(entity.Pos.Yaw + GameMath.PI);
++        Cuboidd[] boxes = new Cuboidd[OrigCollisionBoxes.Length];
++        for (int i = 0; i < OrigCollisionBoxes.Length; i++)
++        {
++            Cuboidf ocollbox = OrigCollisionBoxes[i];
++            Vec4d mid = rot.TransformVector(new Vec4d(ocollbox.MidX, ocollbox.MidY, ocollbox.MidZ, 1));
++            double wh = ocollbox.Width / 2.0, hh = ocollbox.Height / 2.0, lh = ocollbox.Length / 2.0;
++            boxes[i] = new Cuboidd(mid.X - wh, mid.Y - hh, mid.Z - lh, mid.X + wh, mid.Y + hh, mid.Z + lh);
++        }
++        return boxes;
++    }
++
+     private void adjustBoxesToYaw(float newYaw)
+     {
+         for (int i = 0; i < OrigCollisionBoxes.Length; i++)
+         {
+             var ocollbox = OrigCollisionBoxes[i];
